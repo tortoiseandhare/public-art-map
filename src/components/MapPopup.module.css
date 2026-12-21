@@ -1,7 +1,13 @@
 .popupRoot {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 680px;
-  min-width: 0;
+  max-width: min(680px, calc(100vw - 32px));
+  min-width: min(200px, calc(100vw - 32px));
+  max-height: inherit;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
   color: var(--foreground);
   font-family: var(--font-sans);
   font-size: 13px;
@@ -14,43 +20,48 @@
 
 .popupRoot[data-anchor-variant="collection"] .image,
 .popupRoot[data-anchor-variant="collection"] .imageFrame .image {
-  max-height: min(28vh, 220px);
+  max-height: min(28vh, 220px, calc(var(--preview-max-h, 680px) - 168px));
 }
 
 @media (max-width: 640px) {
   .popupRoot[data-anchor-variant="collection"] .image,
   .popupRoot[data-anchor-variant="collection"] .imageFrame .image {
-    max-height: min(24vh, 180px);
+    max-height: min(24vh, 180px, calc(var(--preview-max-h, 680px) - 168px));
   }
 }
 
 .topRow {
   display: flex;
-  /* Short titles + tall close used to leave dead space above `.meta`; align bottoms. */
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 0;
   padding-bottom: 0;
+  flex-shrink: 0;
 }
 
 .title {
+  flex: 1 1 auto;
   font-weight: 700;
   font-size: 13px;
   line-height: 1.2;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .closeBtn {
   border: 1px solid var(--border);
   background: color-mix(in oklch, var(--card) 92%, transparent);
   border-radius: var(--radius);
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  /* Keep the 44px hit area; pull it into the card padding so it sits on the title row. */
+  margin: -10px -10px -8px 0;
   cursor: pointer;
   line-height: 1;
-  font-size: 16px;
+  font-size: 20px;
   color: var(--foreground);
   flex-shrink: 0;
 }
@@ -63,14 +74,20 @@
   margin-top: 0;
   font-size: 12px;
   color: var(--muted-foreground);
+  flex-shrink: 0;
 }
 
-/* Media block: frame height follows image so there are no fill bands top/bottom. */
+/* Media block: shrinks first when the popup is height-limited so header + Details stay visible. */
 .imageBlock {
   position: relative;
   width: 100%;
   min-width: 0;
   margin-top: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .image {
@@ -80,21 +97,28 @@
   height: auto;
   /* Fallback when `min()` is unsupported (prevents huge images on older Safari). */
   max-height: 60vh;
-  max-height: min(60vh, 520px);
+  max-height: min(60vh, 520px, calc(var(--preview-max-h, 680px) - 168px));
   margin: 0 auto;
   border-radius: var(--radius);
   border: 1px solid var(--border);
+  object-fit: contain;
 }
 
 .imageFrame {
   position: relative;
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  flex: 1 1 auto;
   line-height: 0;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   overflow: hidden;
   background: color-mix(in oklch, var(--card) 92%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .imageFrame .image {
@@ -105,10 +129,11 @@
   height: auto;
   /* Fallback when `min()` is unsupported (prevents huge images on older Safari). */
   max-height: 60vh;
-  max-height: min(60vh, 520px);
+  max-height: min(60vh, 520px, calc(var(--preview-max-h, 680px) - 168px));
   max-width: 100%;
   margin-left: auto;
   margin-right: auto;
+  object-fit: contain;
 }
 
 .imageNavBtn {
@@ -144,22 +169,25 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: color-mix(in oklch, var(--card) 82%, transparent);
+  background: var(--card);
   color: var(--foreground);
   display: grid;
   place-items: center;
   cursor: pointer;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 6px 16px rgba(0, 0, 0, 0.22);
   z-index: 2;
 }
 
 .artworkNavBtn:hover {
-  background: color-mix(in oklch, var(--card) 92%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, var(--muted));
 }
 
 .artworkNavBtnLeft {
@@ -175,7 +203,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 120px;
+  min-height: 0;
+  flex: 1 1 auto;
   padding: 20px 16px;
   box-sizing: border-box;
   border-radius: var(--radius);
@@ -187,9 +216,16 @@
   );
 }
 
+@media (max-width: 640px) {
+  .image,
+  .imageFrame .image {
+    max-height: min(32vh, 220px, calc(var(--preview-max-h, 680px) - 168px));
+  }
+}
+
 @media (max-width: 420px) {
   .imageFrame .image {
-    max-height: min(50vh, 360px);
+    max-height: min(32vh, 220px, calc(var(--preview-max-h, 680px) - 168px));
   }
 }
 .placeholderInner {
@@ -206,6 +242,7 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 10px;
+  flex-shrink: 0;
 }
 
 .previewArrow {
@@ -222,6 +259,10 @@
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 2px;
   font-size: 12px;
   text-decoration: underline;
   color: var(--primary);

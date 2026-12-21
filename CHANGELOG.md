@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-21]
+
+Branch: `fix/map-cleanup`
+
+### Fixed
+
+- **Map preview stays in the map card:** clamp the selected-artwork popup to the visible map area and ease the camera so a pin near the top of a desktop map no longer covers the home hero.
+- **Phone fullscreen preview:** keep the popup above the bottom list sheet, pad the camera by the sheet height, and leave the search/filters row readable.
+- **Phone popup width:** give the preview a minimum width (`max-width: calc(100vw - 32px)`) and close it when Filters opens on a small screen so the title no longer wraps one letter per line.
+- **Escape closes the preview:** Escape clears the selection the same way as the popup × button. The embed modal still closes first; fullscreen map exit still works on a second Escape.
+- **Brand bar readability:** add a blurred page-matching background so the fixed Creative Waco bar no longer covers home hero text or artwork-page map chrome.
+- **Artwork page nearby heading and backdrop:** nearby title and “Sorted by distance” use dark text on the page background, and the decorative map background covers the full page then fades out.
+- **Phone tap targets:** enlarge ← Map, artwork collection links, popup Details and close, popup carousel arrows, and the Waco Murals Expand control / artwork titles to at least 44px hit areas.
+- **Empty search results:** show “No artworks match. Clear search/filters” with a button that clears search and filters.
+- **Phone popup carousel arrows:** give ‹ › a solid background, shadow, and 44px size so they stay visible on light photos.
+
 ## [Unreleased]
 
 ### Added

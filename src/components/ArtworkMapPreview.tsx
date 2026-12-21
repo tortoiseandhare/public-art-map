@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { Map as MapboxMap } from "mapbox-gl";
 import popupStyles from "@/components/MapPopup.module.css";
 import type { Artwork } from "@/lib/sheet";
@@ -31,8 +32,47 @@ const PREVIEW_MAX_CAP = 680;
 const COLLECTION_PREVIEW_MAX_CAP = 400;
 const MIN_PREVIEW_PX = 200;
 const VIEWPORT_MARGIN_PX = 12;
-const CENTER_PANEL_HPAD = 16;
-const CENTER_Y_NUDGE_PX = 18;
+
+type PreviewBounds = { left: number; top: number; right: number; bottom: number };
+
+/** Visible home/embed map band: map card, minus the list overlay or phone bottom sheet. */
+function getHomeVisibleMapBounds(map: MapboxMap): PreviewBounds {
+  const mapR = map.getContainer().getBoundingClientRect();
+  let left = Math.max(mapR.left, VIEWPORT_MARGIN_PX);
+  let top = Math.max(mapR.top, VIEWPORT_MARGIN_PX);
+  let right = Math.min(mapR.right, window.innerWidth - VIEWPORT_MARGIN_PX);
+  let bottom = Math.min(mapR.bottom, window.innerHeight - VIEWPORT_MARGIN_PX);
+
+  const panel = document.querySelector<HTMLElement>(PANEL);
+  if (panel) {
+    const p = panel.getBoundingClientRect();
+    const intersects =
+      p.bottom > mapR.top &&
+      p.top < mapR.bottom &&
+      p.right > mapR.left &&
+      p.left < mapR.right &&
+      p.width > 8 &&
+      p.height > 8;
+    if (intersects) {
+      const isSheet = p.width > Math.min(mapR.width, window.innerWidth) * 0.86;
+      if (isSheet) {
+        bottom = Math.min(bottom, p.top - 8);
+      } else if (p.right < mapR.right - 48) {
+        left = Math.max(left, p.right + 8);
+      }
+    }
+  }
+
+  if (right - left < 96) {
+    left = Math.max(mapR.left, VIEWPORT_MARGIN_PX);
+    right = Math.min(mapR.right, window.innerWidth - VIEWPORT_MARGIN_PX);
+  }
+  if (bottom - top < 96) {
+    top = Math.max(mapR.top, VIEWPORT_MARGIN_PX);
+    bottom = Math.min(mapR.bottom, window.innerHeight - VIEWPORT_MARGIN_PX);
+  }
+  return { left, top, right, bottom };
+}
 
 /** Visible map band on collection page (map container minus overlap from absolute floating bar). */
 function getCollectionMapContentBounds():
@@ -51,6 +91,7 @@ function getCollectionMapContentBounds():
 }
 
 function computeCenteredAnchorPx(
+  map: MapboxMap,
   anchorVariant: "home" | "collection",
 ): { left: number; top: number } {
   const vw = window.innerWidth;
@@ -69,17 +110,8 @@ function computeCenteredAnchorPx(
     return { left: vw / 2, top: Math.max(56, topEdge * 0.45) };
   }
 
-  const panel = document.querySelector<HTMLElement>(PANEL);
-  if (!panel) return { left: vw / 2, top: vh / 2 };
-
-  const p = panel.getBoundingClientRect();
-  // If the panel is a bottom sheet (nearly full width), center normally.
-  if (p.width > vw * 0.86) return { left: vw / 2, top: vh / 2 };
-
-  const leftEdge = Math.min(vw, Math.max(0, p.right + CENTER_PANEL_HPAD));
-  const rightEdge = vw - CENTER_PANEL_HPAD;
-  const availW = Math.max(0, rightEdge - leftEdge);
-  return { left: leftEdge + availW / 2, top: vh / 2 - CENTER_Y_NUDGE_PX };
+  const b = getHomeVisibleMapBounds(map);
+  return { left: (b.left + b.right) / 2, top: (b.top + b.bottom) / 2 };
 }
 
 /**
@@ -101,19 +133,22 @@ function computePreviewMaxWidthPx(
     );
   }
 
+  const viewportCap = Math.max(MIN_PREVIEW_PX, window.innerWidth - 32);
   const panel = document.querySelector<HTMLElement>(PANEL);
   if (!panel) {
     return Math.min(
       PREVIEW_MAX_CAP,
+      viewportCap,
       Math.max(MIN_PREVIEW_PX, Math.min(mapR.width, window.innerWidth) - 2 * hPad),
     );
   }
 
   const p = panel.getBoundingClientRect();
   // Mobile bottom (or top) bar that spans the map—map column is still full width of the card.
-  if (p.width > Math.min(mapR.width, window.innerWidth) * 0.86 && p.height < mapR.height * 0.48) {
+  if (p.width > Math.min(mapR.width, window.innerWidth) * 0.86) {
     return Math.min(
       PREVIEW_MAX_CAP,
+      viewportCap,
       Math.max(MIN_PREVIEW_PX, Math.min(mapR.width, window.innerWidth) - 2 * hPad),
     );
   }
@@ -124,11 +159,12 @@ function computePreviewMaxWidthPx(
   if (toScreen < 72) {
     return Math.min(
       PREVIEW_MAX_CAP,
+      viewportCap,
       Math.max(MIN_PREVIEW_PX, Math.min(mapR.width, window.innerWidth) - 2 * hPad),
     );
   }
 
-  const cap = Math.max(MIN_PREVIEW_PX, Math.min(toScreen, toMap));
+  const cap = Math.max(MIN_PREVIEW_PX, Math.min(toScreen, toMap, viewportCap));
   return Math.min(PREVIEW_MAX_CAP, cap);
 }
 
@@ -153,7 +189,12 @@ export function ArtworkMapPreview({
   const arrowRef = useRef<HTMLDivElement | null>(null);
 
   const sizeRef = useRef({ w: 0, h: 0 });
-  const [pos, setPos] = useState({ left: 0, top: 0, maxW: PREVIEW_MAX_CAP });
+  const [pos, setPos] = useState({
+    left: 0,
+    top: 0,
+    maxW: PREVIEW_MAX_CAP,
+    maxH: PREVIEW_MAX_CAP,
+  });
   const [nudge, setNudge] = useState({ x: 0, y: 0 });
   const [shown, setShown] = useState(false);
 
@@ -162,6 +203,17 @@ export function ArtworkMapPreview({
     setNudge({ x: 0, y: 0 });
     setShown(false);
   }, [art.slug]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   // Track the rendered card size without forcing layout thrash on every map tick.
   useEffect(() => {
@@ -183,58 +235,44 @@ export function ArtworkMapPreview({
       raf = requestAnimationFrame(() => {
         raf = 0;
         try {
-          const { left, top } = computeCenteredAnchorPx(anchorVariant);
+          const { left, top } = computeCenteredAnchorPx(map, anchorVariant);
           const maxW = computePreviewMaxWidthPx(map, anchorVariant);
+          const bounds =
+            anchorVariant === "collection"
+              ? getCollectionMapContentBounds()
+              : getHomeVisibleMapBounds(map);
+          const maxH = bounds
+            ? Math.max(180, Math.round(bounds.bottom - bounds.top - 20))
+            : PREVIEW_MAX_CAP;
 
           const { w, h } = sizeRef.current;
           if (w > 0 && h > 0) {
             let dx = 0;
             let dy = 0;
 
-            if (anchorVariant === "collection") {
-              const b = getCollectionMapContentBounds();
-              if (b) {
-                const pad = 12;
-                let minCx = b.left + pad + w / 2;
-                let maxCx = b.right - pad - w / 2;
-                let minCy = b.top + pad + h / 2;
-                let maxCy = b.bottom - pad - h / 2;
-                if (minCx > maxCx) {
-                  minCx = maxCx = (b.left + b.right) / 2;
-                }
-                if (minCy > maxCy) {
-                  minCy = maxCy = (b.top + b.bottom) / 2;
-                }
-                const cx = Math.min(maxCx, Math.max(minCx, left));
-                const cy = Math.min(maxCy, Math.max(minCy, top));
-                dx = cx - left;
-                dy = cy - top;
+            if (bounds) {
+              const pad = 12;
+              let minCx = bounds.left + pad + w / 2;
+              let maxCx = bounds.right - pad - w / 2;
+              let minCy = bounds.top + pad + h / 2;
+              let maxCy = bounds.bottom - pad - h / 2;
+              if (minCx > maxCx) {
+                minCx = maxCx = (bounds.left + bounds.right) / 2;
               }
-            } else {
-              const vw = window.innerWidth;
-              const vh = window.innerHeight;
-
-              const rectLeft = left - w / 2;
-              const rectRight = rectLeft + w;
-              const rectTop = top - h / 2;
-              const rectBottom = rectTop + h;
-
-              if (rectLeft < VIEWPORT_MARGIN_PX) dx += VIEWPORT_MARGIN_PX - rectLeft;
-              if (rectRight > vw - VIEWPORT_MARGIN_PX)
-                dx -= rectRight - (vw - VIEWPORT_MARGIN_PX);
-              if (rectTop < VIEWPORT_MARGIN_PX) dy += VIEWPORT_MARGIN_PX - rectTop;
-              if (rectBottom > vh - VIEWPORT_MARGIN_PX)
-                dy -= rectBottom - (vh - VIEWPORT_MARGIN_PX);
-
-              if (Math.abs(dx) < 0.5) dx = 0;
-              if (Math.abs(dy) < 0.5) dy = 0;
+              if (minCy > maxCy) {
+                minCy = maxCy = (bounds.top + bounds.bottom) / 2;
+              }
+              const cx = Math.min(maxCx, Math.max(minCx, left));
+              const cy = Math.min(maxCy, Math.max(minCy, top));
+              dx = cx - left;
+              dy = cy - top;
             }
 
             setNudge({ x: dx, y: dy });
             setShown(true);
           }
 
-          setPos({ left, top, maxW });
+          setPos({ left, top, maxW, maxH });
         } catch {
           /* map mid-teardown */
         }
@@ -300,21 +338,27 @@ export function ArtworkMapPreview({
       data-artwork-map-preview
       ref={rootRef}
       className="artwork-map-preview-root"
-      style={{
-        position: "fixed",
-        left: pos.left,
-        top: pos.top,
-        maxWidth: pos.maxW,
-        width: "fit-content",
-        minWidth: 0,
-        boxSizing: "border-box",
-        zIndex: 60,
-        pointerEvents: "auto",
-        transform: `translate(calc(-50% + ${nudge.x}px), calc(-50% + ${nudge.y}px))`,
-        willChange: "transform",
-        opacity: shown ? 1 : 0,
-        transition: "opacity 160ms ease",
-      }}
+      style={
+        {
+          position: "fixed",
+          left: pos.left,
+          top: pos.top,
+          maxWidth: `min(${pos.maxW}px, calc(100vw - 32px))`,
+          width: "fit-content",
+          minWidth: `min(${MIN_PREVIEW_PX}px, calc(100vw - 32px))`,
+          maxHeight: pos.maxH,
+          "--preview-max-h": `${pos.maxH}px`,
+          display: "flex",
+          flexDirection: "column",
+          boxSizing: "border-box",
+          zIndex: 60,
+          pointerEvents: "auto",
+          transform: `translate(calc(-50% + ${nudge.x}px), calc(-50% + ${nudge.y}px))`,
+          willChange: "transform",
+          opacity: shown ? 1 : 0,
+          transition: "opacity 160ms ease",
+        } as CSSProperties
+      }
     >
       <div
         className={`artwork-map-preview-inner ${popupStyles.popupRoot}`}

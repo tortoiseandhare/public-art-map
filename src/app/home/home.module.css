@@ -718,6 +718,40 @@
   box-shadow: var(--shadow-sm);
 }
 
+.emptyState {
+  margin: 12px 4px 8px;
+  padding: 14px 12px;
+  border-radius: var(--panel-radius);
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  background: color-mix(in oklch, var(--muted) 22%, transparent);
+  text-align: center;
+}
+
+.emptyStateText {
+  margin: 0;
+  font-size: var(--panel-body);
+  font-weight: 600;
+  color: var(--panel-fg);
+}
+
+.emptyStateBtn {
+  margin-top: 10px;
+  min-height: 44px;
+  border: 1px solid color-mix(in oklch, var(--primary) 42%, var(--border));
+  background: color-mix(in oklch, var(--primary) 18%, var(--card));
+  color: var(--panel-fg);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  font-size: var(--panel-caption-size);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.emptyStateBtn:hover {
+  background: color-mix(in oklch, var(--primary) 26%, var(--card));
+}
+
 .count {
   margin: 0;
   padding: 5px 0 7px 0;
@@ -935,6 +969,9 @@
     padding-bottom: env(safe-area-inset-bottom, 0);
     padding-top: 0;
     overflow: hidden;
+    /* Stay above the map, below the portaled preview (z-index 60) so search stays usable
+       when the preview is clamped to the visible map band. */
+    z-index: 8;
   }
 
   /* When the filters menu is open, expand into a true bottom-sheet. */

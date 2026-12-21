@@ -20,7 +20,7 @@
 }
 
 .bg {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
@@ -83,9 +83,10 @@
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgb(0 0 0 / 0.48),
-    rgb(0 0 0 / 0.58),
-    rgb(0 0 0 / 0.68)
+    rgb(0 0 0 / 0.48) 0%,
+    rgb(0 0 0 / 0.58) 38%,
+    color-mix(in oklch, var(--background) 55%, transparent) 72%,
+    var(--background) 100%
   );
   pointer-events: none;
 }
@@ -161,8 +162,10 @@
 .backLink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 5px 11px;
+  min-height: 44px;
+  padding: 10px 14px;
   border-radius: 999px;
   border: 1px solid color-mix(in oklch, var(--border) 90%, transparent);
   background: color-mix(in oklch, var(--card) 68%, transparent);
@@ -171,6 +174,7 @@
   color: color-mix(in oklch, var(--foreground) 82%, transparent);
   text-decoration: none;
   cursor: pointer;
+  box-sizing: border-box;
   transition:
     border-color 0.14s ease,
     background 0.14s ease,
