@@ -1,0 +1,74 @@
+.detail {
+  margin: 16px 0 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  max-width: 100%;
+}
+
+.preview {
+  margin-top: 10px;
+  max-width: 100%;
+}
+
+.heading {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 650;
+  color: var(--card-foreground);
+}
+
+.lead,
+.previewLead {
+  margin: 8px 0 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--card-foreground);
+}
+
+.previewLead {
+  margin: 0 0 8px 0;
+  font-weight: 600;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--primary) 42%, var(--border));
+  background: color-mix(in oklch, var(--primary) 18%, var(--card));
+  color: var(--card-foreground);
+  font-size: 16px;
+  font-weight: 650;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  max-width: 100%;
+}
+
+.preview .button {
+  margin-top: 0;
+  width: 100%;
+}
+
+.button:hover {
+  background: color-mix(in oklch, var(--primary) 28%, var(--card));
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}
+
+@media (max-width: 560px) {
+  .button {
+    width: 100%;
+  }
+}
