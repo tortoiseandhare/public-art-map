@@ -7,7 +7,7 @@ Next.js app that renders:
 - **Collection map pages** at `/collections/[slug]` (fullscreen map + bottom carousel)
 - **Waco Murals** at `/waco-murals` (SEO landing page + fullscreen map of all **Murals** category artworks; detail links preserve `cat=murals` map context)
 - **SEO detail pages** at `/art/[slug]`
-- **Public submission** intake at `/submit` (**embedded Airtable form**; enabled by default, set `NEXT_PUBLIC_SUBMIT_ENABLED=false` to hide). Every artwork page links here; after submit, Airtable can redirect to `/submit/thanks`
+- **Public submission** intake at `/submit` (native form when `AIRTABLE_SUBMIT_TOKEN` or `SUBMIT_DRY_RUN=1` and Cloudinary are set; otherwise the **embedded Airtable form**). `SUBMIT_DRY_RUN` is ignored when `VERCEL_ENV=production`. Enabled by default; set `NEXT_PUBLIC_SUBMIT_ENABLED=false` to hide. Every artwork page links here; after submit the app goes to `/submit/thanks`
 - **Embeddable map** at `/embed` (iframe-friendly; supports the same `cat/comm/coll/ymin/ymax/fs/art` query params as `/`; without `art=` it selects the first catalog artwork on load)
 - **Webflow-safe artwork embeds** at `/embed/art/[slug]` (noindex + canonical to `/art/[slug]`)
 
@@ -87,6 +87,16 @@ Notes:
 - Optional moderation workflow: add `status` and use `AIRTABLE_VIEW` to filter published records.
 - Collection metadata table: `Public Art Map Collections` is used for collection descriptions/SEO copy and to resolve Airtable linked-record collection names.
 
+## Submission form
+
+`/submit` uses Creative Waco’s own form when the native path is enabled. The browser asks `/api/submit/upload-slots` for signed Cloudinary uploads (1–5 photos, folder `…/submissions/<submissionId>`), posts each file directly to Cloudinary, then `POST /api/submit` creates one **Draft** row on **Public Art Map Live Sheet**. Reads still use the read-only `AIRTABLE_API_TOKEN`. Writes use **`AIRTABLE_SUBMIT_TOKEN`** (write-scoped). Required Cloudinary vars: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (`CLOUDINARY_FOLDER` defaults to `public-art-map`).
+
+- **`SUBMIT_DRY_RUN=1`:** the API validates the payload, logs it with `console.info` (no secrets), skips the Airtable create, and still returns success. Use this on previews. It never applies in production (`VERCEL_ENV=production`): the flag is treated as off, and a `console.warn` is logged once if it is set there.
+- **Fallback:** if `AIRTABLE_SUBMIT_TOKEN` is unset and dry-run is off (or Cloudinary is incomplete), `/submit` keeps the embedded Airtable form.
+- **Email:** the live table has no Email field. **Submitted By** stores `Name <email>`. Add an Email field in Airtable and set **`AIRTABLE_SUBMIT_EMAIL_FIELD`** to that field name so automations can mail the submitter.
+
+After a successful send, the form opens `/submit/thanks`. `?from=<slug>` is preserved for the back link.
+
 ## Environment variables
 
 Create `.env.local`:
@@ -117,7 +127,11 @@ REVALIDATE_SECONDS="300"
 # CLOUDINARY_API_SECRET="..."
 # CLOUDINARY_FOLDER="public-art-map"
 
-# /submit is an embedded Airtable form in the app (no extra env for the embed URL).
+# Native /submit form: write-scoped Airtable token + Cloudinary. SUBMIT_DRY_RUN=1 skips the Airtable create (ignored when VERCEL_ENV=production).
+# AIRTABLE_SUBMIT_TOKEN=
+# AIRTABLE_SUBMIT_EMAIL_FIELD=
+# SUBMIT_DRY_RUN=1
+# If the native form is not enabled, /submit falls back to the embedded Airtable form.
 # Optional legacy submission APIs: SUBMISSIONS_PREPARE_SECRET; Cloudinary; SHEET_ID +
 # GOOGLE_SERVICE_ACCOUNT_JSON + Submissions tab (see scripts/submissions-sheet-header-row.csv) for
 # POST /api/submissions/prepare|finalize if you use that pipeline outside the public page.
@@ -139,7 +153,7 @@ Notes:
 
 - **Admin** routes require **`ADMIN_PASSWORD`**: sign in at `/admin/login` (HTTP-only session cookie). **Middleware** blocks `/admin` and `/api/admin/*` without a valid session (**`/api/admin/auth`** is public for login/logout). The admin layout includes a small top **nav** (Map, Art, optional Submit, Admin).
 - Admin page: `http://localhost:3000/admin` — **Public submissions** (rows loaded from the Google Sheet **Submissions** tab when Sheets API credentials are configured) and **Map info viewer** (browse/search artwork data in admin; map writes are disabled).
-- Submit flow (**on by default**; disable with **`NEXT_PUBLIC_SUBMIT_ENABLED=false`**): `http://localhost:3000/submit` shows a short intro and an **embedded Airtable** submission form (responsive iframe). Artwork pages link to `/submit?from=<slug>`; when that slug is a published artwork, `/submit` offers **← Back to** that artwork’s title. After the form, Airtable should redirect to **`/submit/thanks`** (`https://map.creativewaco.org/submit/thanks`). That page is **noindex**, shows a confirmation, and if it loaded inside the Airtable iframe it lifts itself to the top window. When submit is disabled, `/submit` and `/submit/thanks` redirect to `/`. Embed routes keep submit CTAs off. Email follow-up is **not** implemented yet; see [`docs/submission-notifications.md`](docs/submission-notifications.md). **`POST /api/submissions/prepare`** / **`POST /api/submissions/finalize`** remain available for a **legacy** Cloudinary + Google Sheet submission pipeline (configure Cloudinary, `SUBMISSIONS_PREPARE_SECRET`, and sheet credentials if you call those routes); they are **not** used by the public `/submit` page anymore.
+- Submit flow (**on by default**; disable with **`NEXT_PUBLIC_SUBMIT_ENABLED=false`**): `http://localhost:3000/submit` shows a short intro and either the **native submission form** or the **embedded Airtable** fallback (see [Submission form](#submission-form)). Artwork pages link to `/submit?from=<slug>`; when that slug is a published artwork, `/submit` offers **← Back to** that artwork’s title. After a successful send, the app opens **`/submit/thanks`**. That page is **noindex** and shows a confirmation. If the Airtable embed is in use and redirects inside the iframe, a small client helper lifts the thanks URL to the top window; set that form’s redirect to `https://map.creativewaco.org/submit/thanks`. When submit is disabled, `/submit` and `/submit/thanks` redirect to `/`. Embed routes keep submit CTAs off. Email follow-up is **not** implemented yet; see [`docs/submission-notifications.md`](docs/submission-notifications.md). **`POST /api/submissions/prepare`** / **`POST /api/submissions/finalize`** remain available for a **legacy** Cloudinary + Google Sheet submission pipeline (configure Cloudinary, `SUBMISSIONS_PREPARE_SECRET`, and sheet credentials if you call those routes); they are **not** used by the public `/submit` page.
 - Health check: `http://localhost:3000/api/health`
 - Artworks JSON: `http://localhost:3000/api/artworks`
 - Single artwork JSON: `http://localhost:3000/api/artworks/<slug>`

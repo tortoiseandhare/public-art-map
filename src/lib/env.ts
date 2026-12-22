@@ -25,6 +25,43 @@ export function isSubmitPublicArtEnabled(): boolean {
   return true;
 }
 
+function cloudinarySubmitConfigured(): boolean {
+  return Boolean(
+    optional("CLOUDINARY_CLOUD_NAME") &&
+      optional("CLOUDINARY_API_KEY") &&
+      optional("CLOUDINARY_API_SECRET"),
+  );
+}
+
+let warnedProductionSubmitDryRun = false;
+
+/** `SUBMIT_DRY_RUN=1` never applies when `VERCEL_ENV === "production"`. */
+function submitDryRunEnabled(): boolean {
+  if (optional("SUBMIT_DRY_RUN") !== "1") return false;
+  if (process.env.VERCEL_ENV === "production") {
+    if (!warnedProductionSubmitDryRun) {
+      warnedProductionSubmitDryRun = true;
+      console.warn(
+        "[submit] SUBMIT_DRY_RUN is set on production and is ignored.",
+      );
+    }
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Native `/submit` form + `/api/submit*`. True when Cloudinary credentials are
+ * set and either `AIRTABLE_SUBMIT_TOKEN` is present or `SUBMIT_DRY_RUN=1`
+ * (dry-run is ignored in production).
+ * When false, `/submit` falls back to the embedded Airtable form.
+ */
+export function nativeSubmitFormEnabled(): boolean {
+  if (!cloudinarySubmitConfigured()) return false;
+  if (submitDryRunEnabled()) return true;
+  return Boolean(optional("AIRTABLE_SUBMIT_TOKEN"));
+}
+
 export const env = {
   /** `sheet` (default) or `airtable` for artwork read source. */
   DATA_PROVIDER: (): "sheet" | "airtable" =>
@@ -110,4 +147,8 @@ export const env = {
    * Set `NEXT_PUBLIC_SUBMIT_ENABLED` to `false` or `0` to disable and redirect `/submit` → `/`.
    */
   submitPublicArtEnabled: () => isSubmitPublicArtEnabled(),
+  nativeSubmitFormEnabled: () => nativeSubmitFormEnabled(),
+  AIRTABLE_SUBMIT_TOKEN: () => optional("AIRTABLE_SUBMIT_TOKEN") ?? "",
+  AIRTABLE_SUBMIT_EMAIL_FIELD: () => optional("AIRTABLE_SUBMIT_EMAIL_FIELD") ?? "",
+  SUBMIT_DRY_RUN: () => submitDryRunEnabled(),
 };

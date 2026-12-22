@@ -1,6 +1,8 @@
 # Submission notifications
 
-This note is a plan, not a product change. Today the public `/submit` page uses an embedded Airtable form. New rows land as drafts on **Public Art Map Live Sheet** for staff review. Submitters are not emailed when a record is created or published.
+The native `/submit` form now collects the submitter email (stored in **Submitted By** as `Name <email>`, and in the Airtable field named by `AIRTABLE_SUBMIT_EMAIL_FIELD` when that env var is set). A confirmation email can be sent from `/api/submit` later. This note does not implement that mail.
+
+This note is a plan, not a product change. When the native form is not enabled, `/submit` still uses an embedded Airtable form. New rows land as drafts on **Public Art Map Live Sheet** for staff review. Submitters are not emailed when a record is created or published.
 
 ## What we want
 

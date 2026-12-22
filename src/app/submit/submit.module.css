@@ -376,3 +376,375 @@
     width: 100%;
   }
 }
+
+.nativeForm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.formErrorSummary {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--destructive) 45%, var(--border));
+  background: color-mix(in oklch, var(--destructive) 10%, var(--card));
+  color: color-mix(in oklch, var(--destructive) 88%, var(--foreground));
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.formErrorSummary:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 650;
+  color: var(--panel-fg);
+}
+
+.radioFieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.radioGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .radioGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.radioCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+  cursor: pointer;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.radioCardSelected {
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+}
+
+.radioCard:focus-within {
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}
+
+.radioInput {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+
+.radioCardLabel {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--panel-fg);
+  line-height: 1.3;
+}
+
+.nativeField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nativeLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--panel-fg);
+}
+
+.fieldHint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--panel-muted);
+}
+
+.fieldError {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: color-mix(in oklch, var(--destructive) 88%, var(--foreground));
+}
+
+.nativeInput,
+.nativeTextarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  min-height: 44px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid var(--panel-border);
+  background: color-mix(in oklch, var(--card) 90%, transparent);
+  color: var(--panel-fg);
+  padding: 10px 12px;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.35;
+  font-family: inherit;
+}
+
+.nativeTextarea {
+  resize: vertical;
+  min-height: 5.5rem;
+}
+
+.nativeInput:focus,
+.nativeTextarea:focus,
+.photoInput:focus {
+  border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent);
+}
+
+.nativeInput[aria-invalid="true"],
+.nativeTextarea[aria-invalid="true"],
+.photoInput[aria-invalid="true"] {
+  border-color: color-mix(in oklch, var(--destructive) 55%, var(--border));
+}
+
+.nativeRow2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 560px) {
+  .nativeRow2 {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.locationRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.locationAdded {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--panel-fg);
+}
+
+.secondaryBtn,
+.textBtn,
+.photoRemove,
+.primarySubmit {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.secondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+  color: var(--panel-fg);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.secondaryBtn:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--primary) 48%, var(--border));
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+}
+
+.textBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: color-mix(in oklch, var(--primary) 82%, var(--panel-fg));
+  font-size: 16px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.photoInput {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid var(--panel-border);
+  background: color-mix(in oklch, var(--card) 90%, transparent);
+  color: var(--panel-fg);
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.photoGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .photoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.photoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.photoThumb {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid var(--panel-border);
+  background: color-mix(in oklch, var(--card) 90%, transparent);
+}
+
+.photoProgress {
+  margin: 0;
+  font-size: 14px;
+  color: var(--panel-muted);
+}
+
+.photoRemove {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+  color: var(--panel-fg);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.consentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.consentInput {
+  width: 22px;
+  height: 22px;
+  margin: 11px 0 0 0;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+
+.consentLabel {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--panel-fg);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.primarySubmit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--primary) 42%, var(--border));
+  background: color-mix(in oklch, var(--primary) 18%, var(--card));
+  color: var(--panel-fg);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.primarySubmit:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 28%, var(--card));
+}
+
+.primarySubmit:disabled,
+.secondaryBtn:disabled,
+.photoRemove:disabled,
+.textBtn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.secondaryBtn:focus-visible,
+.textBtn:focus-visible,
+.photoRemove:focus-visible,
+.primarySubmit:focus-visible,
+.radioInput:focus-visible,
+.consentInput:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}

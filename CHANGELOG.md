@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-22]
+
+### Added
+
+- **Native submit form** (`feat/own-submit-form`): `/submit` renders Creative Waco’s own form when `AIRTABLE_SUBMIT_TOKEN` (or `SUBMIT_DRY_RUN=1`) and Cloudinary credentials are set. People choose **I made it** or **I found it**, add location (optional device coordinates), 1–5 photos, and contact details. The browser uploads photos to Cloudinary, then `POST /api/submit` writes one **Draft** row. On success the form opens `/submit/thanks`.
+- **`POST /api/submit/upload-slots`** and **`POST /api/submit`:** signed Cloudinary slots, zod validation, honeypot, minimum fill time, photo URL checks, and a best-effort in-memory rate limit. Writes use `AIRTABLE_SUBMIT_TOKEN`; `SUBMIT_DRY_RUN=1` logs the payload and skips the Airtable create. Optional `AIRTABLE_SUBMIT_EMAIL_FIELD` stores the submitter email when that Airtable field exists.
+- **Airtable embed fallback:** `/submit` still shows the embedded Airtable form when the native path is not enabled.
+- **`/submit/thanks`:** keeps the confirmation page; `?from=<slug>` still offers **Back to** a known artwork title.
+
 ## [2026-12-21]
 
 ### Added
