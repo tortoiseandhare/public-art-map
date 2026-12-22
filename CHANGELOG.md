@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Submit confirmation email:** after a successful native `/submit`, the API can send the submitter a short Resend confirmation (subject, summary of what they sent, and that staff review before the map). Controlled by **`SUBMIT_EMAIL_MODE`** (`off` default, `test`, `live`). Test mode mails only a `@resend.dev` sandbox inbox. Skip or send failure never changes the success response. Dry-run logs the subject and does not call Resend. Requires **`RESEND_API_KEY`** and **`SUBMIT_EMAIL_FROM`**; optional **`SUBMIT_EMAIL_REPLY_TO`** and **`SUBMIT_EMAIL_TEST_TO`**. The “your art is on the map” email is not included.
+- **Submitter email on Airtable drafts:** native writes store the address in **`AIRTABLE_SUBMIT_EMAIL_FIELD`** (default **Submitter email**; set to `off` to skip). **Submitted By** still stores `Name <email>`. The existing 422 `UNKNOWN_FIELD_NAME` retry still drops optional email/consent fields if the column is missing.
 - **Contact consent on Airtable drafts:** successful native submissions write checkbox `true` to **`AIRTABLE_SUBMIT_CONSENT_FIELD`** (default **Contact consent**; set to `off` to skip). Notes always include `consent: yes` before the timestamp. If Airtable returns 422 `UNKNOWN_FIELD_NAME` and the payload includes optional consent or email fields, the create retries once without those fields and warns with the unknown field name only.
 
 ## [2026-12-22]

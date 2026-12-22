@@ -11,6 +11,11 @@ import {
   submittedTooFast,
   submitFormSchema,
 } from "@/lib/airtable-submit";
+import { env } from "@/lib/env";
+import {
+  buildConfirmationEmail,
+  sendConfirmationEmail,
+} from "@/lib/submit-confirmation-email";
 
 export async function POST(request: Request) {
   const unavailable = submitApiUnavailableResponse();
@@ -70,6 +75,32 @@ export async function POST(request: Request) {
       "Could not save your submission. Please try again.",
       500,
     );
+  }
+
+  const confirmation = buildConfirmationEmail({
+    name: data.name,
+    title: data.title,
+    relationship: data.relationship,
+    address: data.address,
+    photoCount: data.photoUrls.length,
+  });
+
+  if (env.SUBMIT_DRY_RUN()) {
+    console.info(
+      `[submit] confirmation email: dry-run (mode=${env.SUBMIT_EMAIL_MODE()}) subject="${confirmation.subject}"`,
+    );
+  } else {
+    try {
+      const result = await sendConfirmationEmail({
+        to: data.email,
+        email: confirmation,
+        idempotencyKey: `submission-${data.submissionId}`,
+      });
+      const reason = result.reason ? ` (${result.reason})` : "";
+      console.info(`[submit] confirmation email: ${result.status}${reason}`);
+    } catch {
+      console.info("[submit] confirmation email: failed (unexpected error)");
+    }
   }
 
   return Response.json({ ok: true });

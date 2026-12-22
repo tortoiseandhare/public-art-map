@@ -93,7 +93,8 @@ Notes:
 
 - **`SUBMIT_DRY_RUN=1`:** the API validates the payload, logs it with `console.info` (no secrets), skips the Airtable create, and still returns success. Use this on previews. It never applies in production (`VERCEL_ENV=production`): the flag is treated as off, and a `console.warn` is logged once if it is set there.
 - **Fallback:** if `AIRTABLE_SUBMIT_TOKEN` is unset and dry-run is off (or Cloudinary is incomplete), `/submit` keeps the embedded Airtable form.
-- **Email:** the live table has no Email field. **Submitted By** stores `Name <email>`. Add an Email field in Airtable and set **`AIRTABLE_SUBMIT_EMAIL_FIELD`** to that field name so automations can mail the submitter.
+- **Email field:** **Submitted By** stores `Name <email>`. Native writes also fill Airtable Email field **`AIRTABLE_SUBMIT_EMAIL_FIELD`** (default **`Submitter email`**). Set that env var to **`off`** to skip the Email field write. If Airtable returns 422 `UNKNOWN_FIELD_NAME` for an optional field (consent or email), the create retries once without those optional fields and logs the unknown field name only.
+- **Confirmation email:** after a successful native save, the API can send a Resend confirmation to the submitter. **`SUBMIT_EMAIL_MODE`** defaults to **`off`**. **`test`** sends only to **`SUBMIT_EMAIL_TEST_TO`** when that address ends with `@resend.dev`. **`live`** sends to the submitter. Needs **`RESEND_API_KEY`** and **`SUBMIT_EMAIL_FROM`**. Optional **`SUBMIT_EMAIL_REPLY_TO`**. Skip or send failure never changes the success response. Dry-run does not call Resend. The “your art is on the map” email is not built yet. See [`docs/submission-notifications.md`](docs/submission-notifications.md).
 - **Consent:** every successful native submission has contact consent. The API writes checkbox **`true`** to **`AIRTABLE_SUBMIT_CONSENT_FIELD`** (default **`Contact consent`**). Set that env var to **`off`** to skip the checkbox. Notes always include `consent: yes` before the timestamp. If Airtable returns 422 `UNKNOWN_FIELD_NAME` for an optional field (consent or email), the create retries once without those optional fields and logs the unknown field name only.
 
 After a successful send, the form opens `/submit/thanks`. `?from=<slug>` is preserved for the back link.
@@ -130,9 +131,15 @@ REVALIDATE_SECONDS="300"
 
 # Native /submit form: write-scoped Airtable token + Cloudinary. SUBMIT_DRY_RUN=1 skips the Airtable create (ignored when VERCEL_ENV=production).
 # AIRTABLE_SUBMIT_TOKEN=
-# AIRTABLE_SUBMIT_EMAIL_FIELD=
+# AIRTABLE_SUBMIT_EMAIL_FIELD=Submitter email
 # AIRTABLE_SUBMIT_CONSENT_FIELD=Contact consent
 # SUBMIT_DRY_RUN=1
+# Confirmation email (Resend). Default off. test sends only to a @resend.dev sandbox.
+# SUBMIT_EMAIL_MODE=off
+# RESEND_API_KEY=
+# SUBMIT_EMAIL_FROM=Creative Waco <map@creativewaco.org>
+# SUBMIT_EMAIL_REPLY_TO=
+# SUBMIT_EMAIL_TEST_TO=
 # If the native form is not enabled, /submit falls back to the embedded Airtable form.
 # Optional legacy submission APIs: SUBMISSIONS_PREPARE_SECRET; Cloudinary; SHEET_ID +
 # GOOGLE_SERVICE_ACCOUNT_JSON + Submissions tab (see scripts/submissions-sheet-header-row.csv) for
@@ -155,7 +162,7 @@ Notes:
 
 - **Admin** routes require **`ADMIN_PASSWORD`**: sign in at `/admin/login` (HTTP-only session cookie). **Middleware** blocks `/admin` and `/api/admin/*` without a valid session (**`/api/admin/auth`** is public for login/logout). The admin layout includes a small top **nav** (Map, Art, optional Submit, Admin).
 - Admin page: `http://localhost:3000/admin` — **Public submissions** (rows loaded from the Google Sheet **Submissions** tab when Sheets API credentials are configured) and **Map info viewer** (browse/search artwork data in admin; map writes are disabled).
-- Submit flow (**on by default**; disable with **`NEXT_PUBLIC_SUBMIT_ENABLED=false`**): `http://localhost:3000/submit` shows a short intro and either the **native submission form** or the **embedded Airtable** fallback (see [Submission form](#submission-form)). Artwork pages link to `/submit?from=<slug>`; when that slug is a published artwork, `/submit` offers **← Back to** that artwork’s title. After a successful send, the app opens **`/submit/thanks`**. That page is **noindex** and shows a confirmation. If the Airtable embed is in use and redirects inside the iframe, a small client helper lifts the thanks URL to the top window; set that form’s redirect to `https://map.creativewaco.org/submit/thanks`. When submit is disabled, `/submit` and `/submit/thanks` redirect to `/`. Embed routes keep submit CTAs off. Email follow-up is **not** implemented yet; see [`docs/submission-notifications.md`](docs/submission-notifications.md). **`POST /api/submissions/prepare`** / **`POST /api/submissions/finalize`** remain available for a **legacy** Cloudinary + Google Sheet submission pipeline (configure Cloudinary, `SUBMISSIONS_PREPARE_SECRET`, and sheet credentials if you call those routes); they are **not** used by the public `/submit` page.
+- Submit flow (**on by default**; disable with **`NEXT_PUBLIC_SUBMIT_ENABLED=false`**): `http://localhost:3000/submit` shows a short intro and either the **native submission form** or the **embedded Airtable** fallback (see [Submission form](#submission-form)). Artwork pages link to `/submit?from=<slug>`; when that slug is a published artwork, `/submit` offers **← Back to** that artwork’s title. After a successful send, the app opens **`/submit/thanks`**. That page is **noindex** and shows a confirmation. If the Airtable embed is in use and redirects inside the iframe, a small client helper lifts the thanks URL to the top window; set that form’s redirect to `https://map.creativewaco.org/submit/thanks`. When submit is disabled, `/submit` and `/submit/thanks` redirect to `/`. Embed routes keep submit CTAs off. After a successful native submit, a confirmation email can go out through Resend when **`SUBMIT_EMAIL_MODE`** is `test` or `live` (default **`off`**); skip or send failure still returns success. The “your art is on the map” email is not built yet; see [`docs/submission-notifications.md`](docs/submission-notifications.md). **`POST /api/submissions/prepare`** / **`POST /api/submissions/finalize`** remain available for a **legacy** Cloudinary + Google Sheet submission pipeline (configure Cloudinary, `SUBMISSIONS_PREPARE_SECRET`, and sheet credentials if you call those routes); they are **not** used by the public `/submit` page.
 - Health check: `http://localhost:3000/api/health`
 - Artworks JSON: `http://localhost:3000/api/artworks`
 - Single artwork JSON: `http://localhost:3000/api/artworks/<slug>`
