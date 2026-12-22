@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Airtable embed fallback:** `/submit` still shows the embedded Airtable form when the native path is not enabled.
 - **`/submit/thanks`:** keeps the confirmation page; `?from=<slug>` still offers **Back to** a known artwork title.
 
+### Fixed
+
+- **Map landmark icons:** turn off Mapbox Standard `showLandmarkIcons` and `showLandmarkIconLabels` on the production style so map loads no longer request `mapbox.mapbox-landmark-pois-v1` tiles that 404.
+
 ## [2026-12-21]
 
 ### Added

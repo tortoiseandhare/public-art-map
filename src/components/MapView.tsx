@@ -241,6 +241,26 @@ export function MapView({
         style: styleUrl || "mapbox://styles/mapbox/streets-v12",
         center: [-97.1467, 31.5493],
         zoom: 12,
+        // Production style imports Mapbox Standard as "basemap"; landmark POI tiles 404.
+        // Set before first tiles load. Streets-v12 ignores unknown import config.
+        config: {
+          basemap: {
+            showLandmarkIcons: false,
+            showLandmarkIconLabels: false,
+          },
+        },
+      });
+
+      // Re-apply after style parse; skip when there is no basemap import (streets-v12 fallback).
+      map.on("style.load", () => {
+        if (map.getStyle()?.imports?.some((i) => i.id === "basemap")) {
+          try {
+            map.setConfigProperty("basemap", "showLandmarkIcons", false);
+            map.setConfigProperty("basemap", "showLandmarkIconLabels", false);
+          } catch {
+            /* style may lack this import or config key */
+          }
+        }
       });
 
       map.addControl(new mapboxgl.NavigationControl(), "top-right");
