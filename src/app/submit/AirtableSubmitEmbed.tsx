@@ -4,6 +4,7 @@ const AIRTABLE_FORM_SRC =
   "https://airtable.com/embed/appmMvsC1OdS2i1tG/pagKSb2hxTaBuu3iL/form";
 
 export function AirtableSubmitEmbed() {
+  // Airtable form's redirect URL should be set to https://map.creativewaco.org/submit/thanks
   return (
     <div className={styles.embedWrap}>
       <iframe

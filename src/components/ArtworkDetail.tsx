@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Artwork } from "@/lib/sheet";
+import { SubmitArtworkCta } from "@/components/SubmitArtworkCta";
 import styles from "./ArtworkDetail.module.css";
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
   nextHref?: string;
   /** When set, Collection field links to `/collections/[slug]`. */
   collectionDetailHref?: string;
+  /** Show the public-art submit CTA. Keep false on embed routes. */
+  submitEnabled?: boolean;
 };
 
 export function ArtworkDetail({
@@ -19,6 +22,7 @@ export function ArtworkDetail({
   prevHref,
   nextHref,
   collectionDetailHref,
+  submitEnabled = false,
 }: Props) {
   const primaryImage = artwork.image ?? artwork.images?.[0];
 
@@ -140,6 +144,10 @@ export function ArtworkDetail({
             </div>
           </dl>
         </section>
+      ) : null}
+
+      {submitEnabled && variant !== "embed" ? (
+        <SubmitArtworkCta slug={artwork.slug} />
       ) : null}
     </article>
   );

@@ -252,3 +252,127 @@
   /* Cross-origin: can’t match Airtable’s content height; use viewport-relative bounds. */
   height: clamp(480px, 75dvh, 1200px);
 }
+
+.backLink {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 16px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.intro,
+.thanks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  margin: 0 0 14px 0;
+}
+
+.thanks {
+  margin: 0;
+}
+
+.introTitle {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 26px);
+  line-height: 1.2;
+  font-weight: 650;
+  color: var(--panel-fg);
+}
+
+.introBody {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--panel-fg);
+}
+
+.thanksActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: calc(var(--radius-md) * 0.92);
+  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+  color: var(--panel-fg);
+  font-size: 16px;
+  font-weight: 650;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  max-width: 100%;
+}
+
+.actionBtnPrimary {
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  background: color-mix(in oklch, var(--primary) 18%, var(--card));
+}
+
+.actionBtn:hover {
+  border-color: color-mix(in oklch, var(--primary) 48%, var(--border));
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+}
+
+.actionBtnPrimary:hover {
+  background: color-mix(in oklch, var(--primary) 28%, var(--card));
+}
+
+.actionBtn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}
+
+.thanksBackArt {
+  margin: 4px 0 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.thanksArtLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: color-mix(in oklch, var(--primary) 82%, var(--panel-fg));
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.thanksArtLink:hover {
+  color: color-mix(in oklch, var(--primary) 92%, var(--panel-fg));
+}
+
+.thanksArtLink:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}
+
+@media (max-width: 560px) {
+  .thanksActions {
+    flex-direction: column;
+  }
+
+  .actionBtn {
+    width: 100%;
+  }
+}

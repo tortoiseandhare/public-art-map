@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026-12-21]
 
-Branch: `fix/map-cleanup`
+### Added
+
+- **Submit flow** (`feat/submit-flow`): every artwork detail page (`/art/[slug]`) ends with **Made something, or spotted something?** (own work or a piece someone found) with **Submit public art** (`/submit?from=<slug>`) when submit is enabled. Hidden on `/embed` routes.
+- **`/submit` intro:** what to include (photo, location, artist and year if known, email) and that Creative Waco staff review submissions before they appear on the map. `?from=<slug>` uses **← Back to** the artwork title when the slug is a published artwork; unknown slugs keep **← Map**.
+- **`/submit/thanks`:** confirmation page (**noindex**) with **Back to the map** and **Submit another**. Redirects to `/` when submit is disabled. If Airtable redirects the form iframe here, a small client helper loads the same URL in the top window. Set the Airtable form redirect URL to `https://map.creativewaco.org/submit/thanks`.
+- **`docs/submission-notifications.md`:** no-code Airtable email options, a coded webhook + Resend path, gaps (Email field, sending domain, templates, consent), and a suggested order of work.
 
 ### Fixed
 

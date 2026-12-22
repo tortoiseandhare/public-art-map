@@ -199,6 +199,7 @@ export default async function ArtPage({ params, searchParams }: Props) {
               prevHref={prevHref}
               nextHref={nextHref}
               collectionDetailHref={collectionDetailHref}
+              submitEnabled={env.submitPublicArtEnabled()}
             />
           </div>
         </ViewTransition>
