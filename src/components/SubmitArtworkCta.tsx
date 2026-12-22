@@ -18,15 +18,18 @@ export function SubmitArtworkCta({ slug, variant = "detail" }: Props) {
       {variant === "detail" ? (
         <>
           <h2 id="submit-missing-art" className={styles.heading}>
-            Know a piece that&apos;s missing?
+            Made something, or spotted something?
           </h2>
           <p className={styles.lead}>
-            Share a photo and where it is. Creative Waco staff review each
-            submission, and approved art appears on the map.
+            Submit your own work or a public art piece you&apos;ve found in
+            Waco. Creative Waco staff review each submission, and approved art
+            appears on the map.
           </p>
         </>
       ) : (
-        <p className={styles.previewLead}>Know a piece that&apos;s missing?</p>
+        <p className={styles.previewLead}>
+          Made something, or spotted something?
+        </p>
       )}
       <Link
         href={href}

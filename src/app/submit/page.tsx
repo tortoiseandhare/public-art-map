@@ -11,7 +11,7 @@ import styles from "./submit.module.css";
 export const metadata: Metadata = {
   title: "Submit public art",
   description:
-    "Suggest artwork for Creative Waco’s Public Art Map. Include a photo, location, and your email so we can follow up.",
+    "Submit your own work or a public art piece you found in Waco. Include a photo, where it is, the artist and year if known, and your email. Creative Waco staff review each one.",
   alternates: { canonical: "/submit" },
 };
 
@@ -55,13 +55,13 @@ export default async function SubmitPage({ searchParams }: Props) {
           <div className={styles.intro}>
             <h1 className={styles.introTitle}>Submit public art</h1>
             <p className={styles.introBody}>
-              Tell us about a piece that belongs on the map. A photo, where it
-              is, the artist and year if you know them, and your email so we
-              can follow up are the most helpful.
+              You can submit your own work or a piece you&apos;ve found. A
+              photo, where it is, the artist and year if known, and your email
+              help most.
             </p>
             <p className={styles.introBody}>
-              Creative Waco staff review each submission. Approved art appears
-              on the map.
+              Creative Waco staff review each one. Approved art appears on the
+              map.
             </p>
           </div>
           <AirtableSubmitEmbed />
