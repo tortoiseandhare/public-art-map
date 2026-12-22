@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2026-12-23]
 
+### Changed
+
+- **Confirmation email is live in production:** `SUBMIT_EMAIL_MODE=live` and `RESEND_API_KEY` are set in Vercel Production (2026-12-22), so each successful `/submit` emails the submitter from `Creative Waco <josh@creativewaco.org>`. Airtable **Submitter email** (Email) and **Contact consent** (Checkbox) fields exist on Public Art Map Live Sheet.
+
 ### Fixed
 
 - **Photo picker label:** the native `/submit` file input is visually hidden (still focusable) after each pick, so the control no longer keeps saying “No file chosen.” A button-like label reads **Choose photos** or **Add more photos**, and a live status line shows how many photos are selected (filenames for one or two). Each photo keeps its original filename.
