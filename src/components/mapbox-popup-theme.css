@@ -4,7 +4,8 @@
   color: var(--card-foreground);
   border-radius: calc(var(--radius) + 8px);
   overflow: visible;
-  min-width: 0;
+  min-width: min(200px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
   border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
   box-shadow: var(--shadow-lg);
   padding: 0;
@@ -15,7 +16,8 @@
   background: var(--card);
   color: var(--card-foreground);
   border-radius: calc(var(--radius) + 8px);
-  overflow: hidden;
+  overflow: auto;
+  max-height: inherit;
   padding: 10px 10px 15px;
 }
 

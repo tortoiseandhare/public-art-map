@@ -61,12 +61,41 @@ function mapChromePadding(map: MapboxMap, variant: MapChromeVariant = "home") {
   return { top, right, bottom, left };
 }
 
+function homeArtworkPanelRect(): DOMRect | null {
+  if (typeof document === "undefined") return null;
+  const panel = document.querySelector<HTMLElement>("[data-home-artwork-panel]");
+  return panel ? panel.getBoundingClientRect() : null;
+}
+
 function selectionFlyPadding(map: MapboxMap, variant: MapChromeVariant = "home") {
-  return mapChromePadding(map, variant);
+  const pad = mapChromePadding(map, variant);
+  if (variant === "collection") return pad;
+
+  const mapR = map.getContainer().getBoundingClientRect();
+  const { width: w, height: h } = mapR;
+  if (!w || !h) return pad;
+
+  const panel = homeArtworkPanelRect();
+  if (w < 640) {
+    let bottom = pad.bottom;
+    if (panel) {
+      const overlap = Math.max(0, mapR.bottom - panel.top);
+      bottom = Math.max(bottom, Math.ceil(overlap + 8));
+    }
+    // Keep the pin in the lower part of the visible band so the preview fits above it
+    // and stays clear of the bottom list sheet / search row.
+    const visible = Math.max(120, h - bottom);
+    const top = Math.max(pad.top, Math.round(visible * 0.52));
+    return { ...pad, top, bottom };
+  }
+
+  // Desktop card: sit the pin low enough that the preview stays inside the map.
+  const top = Math.max(pad.top, Math.round(h * 0.5));
+  return { ...pad, top };
 }
 
 /** Vertical `flyTo` offset (px) — preview card is portaled, not a Mapbox popup. */
-const PREVIEW_FLYTO_OFFSET_Y = 150;
+const PREVIEW_FLYTO_OFFSET_Y = 36;
 
 function computeOffsetFromViewportPoint(
   map: MapboxMap,

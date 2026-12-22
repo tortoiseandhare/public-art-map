@@ -1023,11 +1023,15 @@ export function HomeClient({
   useEffect(() => {
     if (!mapAbsolute) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") exitFullscreenMap();
+      if (e.key !== "Escape") return;
+      if (embedOpen) return;
+      // Preview close (same as ×) runs first; a later Escape exits fullscreen.
+      if (selectedSlug) return;
+      exitFullscreenMap();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mapAbsolute, exitFullscreenMap]);
+  }, [mapAbsolute, exitFullscreenMap, embedOpen, selectedSlug]);
 
   const heroStats = useMemo(() => {
     const categories = new Set<string>();
@@ -1233,7 +1237,17 @@ export function HomeClient({
             <button
               type="button"
               className={styles.filterSummaryBtn}
-              onClick={() => setFiltersOpen((v) => !v)}
+              onClick={() => {
+                const next = !filtersOpen;
+                setFiltersOpen(next);
+                if (
+                  next &&
+                  typeof window !== "undefined" &&
+                  window.matchMedia?.("(max-width: 640px)")?.matches
+                ) {
+                  setSelectedSlug(undefined);
+                }
+              }}
               aria-expanded={filtersOpen}
               aria-controls="filters-panel"
             >
@@ -1414,6 +1428,20 @@ export function HomeClient({
             </div>
           ) : (
             <>
+              {filtered.length === 0 ? (
+                <div className={styles.emptyState} role="status">
+                  <p className={styles.emptyStateText}>
+                    No artworks match your search or filters.
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.emptyStateBtn}
+                    onClick={clearFilters}
+                  >
+                    Clear search and filters
+                  </button>
+                </div>
+              ) : (
               <ul className={styles.ul}>
                 {filtered.map((a) => (
                   <li key={a.slug} className={styles.li}>
@@ -1428,7 +1456,7 @@ export function HomeClient({
                           selectedSlug === a.slug ? ` ${styles.itemSelected}` : ""
                         }`}
                         aria-pressed={selectedSlug === a.slug}
-                        onClick={() => setSelectedSlug(a.slug)}
+                        onClick={() => onSelectArtwork(a.slug)}
                         onMouseEnter={() => setHoveredSlug(a.slug)}
                         onMouseLeave={() => setHoveredSlug(undefined)}
                         onFocus={() => setHoveredSlug(a.slug)}
@@ -1470,6 +1498,7 @@ export function HomeClient({
                   </li>
                 ))}
               </ul>
+              )}
               <p className={styles.count}>
                 Showing <strong>{filtered.length}</strong> of{" "}
                 <strong>{artworks.length}</strong>
