@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-22]
+
+### Fixed
+
+- **Map landmark icons:** turn off Mapbox Standard `showLandmarkIcons` and `showLandmarkIconLabels` on the production style so map loads no longer request `mapbox.mapbox-landmark-pois-v1` tiles that 404.
+
 ## [2026-12-21]
 
 ### Added
