@@ -248,14 +248,19 @@ export function buildSubmissionNotes(input: {
   const parts = [`Map form`, kind];
   if (input.phone) parts.push(`phone: ${input.phone}`);
   if (input.from) parts.push(`from: ${input.from}`);
+  parts.push("consent: yes");
   parts.push(input.submittedAt);
   return clipNotes(parts.join(" · "));
 }
 
-export function buildAirtableSubmitFields(input: SubmitFormInput): Record<
-  string,
-  unknown
-> {
+export type AirtableSubmitFieldSet = {
+  fields: Record<string, unknown>;
+  optionalFieldNames: string[];
+};
+
+export function buildAirtableSubmitFields(
+  input: SubmitFormInput,
+): AirtableSubmitFieldSet {
   const artist =
     input.artist?.trim() ||
     (input.relationship === "own" ? input.name : undefined);
@@ -278,6 +283,7 @@ export function buildAirtableSubmitFields(input: SubmitFormInput): Record<
       submittedAt,
     }),
   };
+  const optionalFieldNames: string[] = [];
 
   if (input.year) fields.Year = input.year;
   if (typeof latitude === "number") fields.Latitude = latitude;
@@ -287,14 +293,73 @@ export function buildAirtableSubmitFields(input: SubmitFormInput): Record<
   if (input.category) fields.Category = input.category;
 
   const emailField = env.AIRTABLE_SUBMIT_EMAIL_FIELD();
-  if (emailField) fields[emailField] = input.email;
+  if (emailField) {
+    fields[emailField] = input.email;
+    optionalFieldNames.push(emailField);
+  }
 
-  return fields;
+  const consentField = env.AIRTABLE_SUBMIT_CONSENT_FIELD();
+  if (consentField) {
+    fields[consentField] = true;
+    optionalFieldNames.push(consentField);
+  }
+
+  return { fields, optionalFieldNames };
+}
+
+export function stripOptionalAirtableFields(
+  fields: Record<string, unknown>,
+  optionalFieldNames: string[],
+): Record<string, unknown> {
+  if (optionalFieldNames.length === 0) return { ...fields };
+  const next = { ...fields };
+  for (const name of optionalFieldNames) {
+    delete next[name];
+  }
+  return next;
+}
+
+export function unknownAirtableFieldName(body: string): string | null {
+  try {
+    const parsed = JSON.parse(body) as {
+      error?: { type?: string; message?: string } | string;
+    };
+    const error = parsed.error;
+    const type = typeof error === "string" ? error : error?.type;
+    if (type !== "UNKNOWN_FIELD_NAME") return null;
+    const message = typeof error === "object" ? (error.message ?? "") : "";
+    const match = message.match(/Unknown field name:\s*"([^"]+)"/i);
+    return match?.[1] ?? "";
+  } catch {
+    return null;
+  }
+}
+
+type AirtableCreateFetch = typeof fetch;
+
+async function postAirtableCreate(
+  url: string,
+  token: string,
+  fields: Record<string, unknown>,
+  fetchImpl: AirtableCreateFetch,
+): Promise<Response> {
+  return fetchImpl(url, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ typecast: true, fields }),
+  });
 }
 
 export async function createDraftArtworkRecord(
-  fields: Record<string, unknown>,
+  fieldSet: AirtableSubmitFieldSet,
+  fetchImpl: AirtableCreateFetch = fetch,
 ): Promise<{ ok: true } | { ok: false }> {
+  const { fields, optionalFieldNames } = fieldSet;
+
   if (env.SUBMIT_DRY_RUN()) {
     console.info("[submit] dry-run Airtable payload", { fields });
     return { ok: true };
@@ -312,23 +377,46 @@ export async function createDraftArtworkRecord(
 
   let res: Response;
   try {
-    res = await fetch(url, {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ typecast: true, fields }),
-    });
+    res = await postAirtableCreate(url, token, fields, fetchImpl);
   } catch (error) {
     console.error("[submit] Airtable create request failed:", error);
     return { ok: false };
   }
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
+  if (res.ok) return { ok: true };
+
+  const body = await res.text().catch(() => "");
+  const unknownField = unknownAirtableFieldName(body);
+  const canRetryUnknownField =
+    res.status === 422 &&
+    unknownField !== null &&
+    optionalFieldNames.length > 0;
+
+  if (!canRetryUnknownField) {
     console.error("[submit] Airtable create failed:", res.status, body);
+    return { ok: false };
+  }
+
+  console.warn(
+    `[submit] Airtable does not know field ${unknownField || "(unnamed)"}`,
+  );
+
+  const retryFields = stripOptionalAirtableFields(fields, optionalFieldNames);
+  let retryRes: Response;
+  try {
+    retryRes = await postAirtableCreate(url, token, retryFields, fetchImpl);
+  } catch (error) {
+    console.error("[submit] Airtable create request failed:", error);
+    return { ok: false };
+  }
+
+  if (!retryRes.ok) {
+    const retryBody = await retryRes.text().catch(() => "");
+    console.error(
+      "[submit] Airtable create failed:",
+      retryRes.status,
+      retryBody,
+    );
     return { ok: false };
   }
 

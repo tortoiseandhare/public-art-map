@@ -63,8 +63,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const fields = buildAirtableSubmitFields(data);
-  const created = await createDraftArtworkRecord(fields);
+  const fieldSet = buildAirtableSubmitFields(data);
+  const created = await createDraftArtworkRecord(fieldSet);
   if (!created.ok) {
     return jsonSubmitError(
       "Could not save your submission. Please try again.",

@@ -94,6 +94,7 @@ Notes:
 - **`SUBMIT_DRY_RUN=1`:** the API validates the payload, logs it with `console.info` (no secrets), skips the Airtable create, and still returns success. Use this on previews. It never applies in production (`VERCEL_ENV=production`): the flag is treated as off, and a `console.warn` is logged once if it is set there.
 - **Fallback:** if `AIRTABLE_SUBMIT_TOKEN` is unset and dry-run is off (or Cloudinary is incomplete), `/submit` keeps the embedded Airtable form.
 - **Email:** the live table has no Email field. **Submitted By** stores `Name <email>`. Add an Email field in Airtable and set **`AIRTABLE_SUBMIT_EMAIL_FIELD`** to that field name so automations can mail the submitter.
+- **Consent:** every successful native submission has contact consent. The API writes checkbox **`true`** to **`AIRTABLE_SUBMIT_CONSENT_FIELD`** (default **`Contact consent`**). Set that env var to **`off`** to skip the checkbox. Notes always include `consent: yes` before the timestamp. If Airtable returns 422 `UNKNOWN_FIELD_NAME` for an optional field (consent or email), the create retries once without those optional fields and logs the unknown field name only.
 
 After a successful send, the form opens `/submit/thanks`. `?from=<slug>` is preserved for the back link.
 
@@ -130,6 +131,7 @@ REVALIDATE_SECONDS="300"
 # Native /submit form: write-scoped Airtable token + Cloudinary. SUBMIT_DRY_RUN=1 skips the Airtable create (ignored when VERCEL_ENV=production).
 # AIRTABLE_SUBMIT_TOKEN=
 # AIRTABLE_SUBMIT_EMAIL_FIELD=
+# AIRTABLE_SUBMIT_CONSENT_FIELD=Contact consent
 # SUBMIT_DRY_RUN=1
 # If the native form is not enabled, /submit falls back to the embedded Airtable form.
 # Optional legacy submission APIs: SUBMISSIONS_PREPARE_SECRET; Cloudinary; SHEET_ID +

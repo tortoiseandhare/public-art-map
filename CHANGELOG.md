@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-23]
+
+### Fixed
+
+- **Photo picker label:** the native `/submit` file input is visually hidden (still focusable) after each pick, so the control no longer keeps saying “No file chosen.” A button-like label reads **Choose photos** or **Add more photos**, and a live status line shows how many photos are selected (filenames for one or two). Each photo keeps its original filename.
+
+### Added
+
+- **Contact consent on Airtable drafts:** successful native submissions write checkbox `true` to **`AIRTABLE_SUBMIT_CONSENT_FIELD`** (default **Contact consent**; set to `off` to skip). Notes always include `consent: yes` before the timestamp. If Airtable returns 422 `UNKNOWN_FIELD_NAME` and the payload includes optional consent or email fields, the create retries once without those fields and warns with the unknown field name only.
+
 ## [2026-12-22]
 
 ### Added
