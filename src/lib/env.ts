@@ -149,7 +149,16 @@ export const env = {
   submitPublicArtEnabled: () => isSubmitPublicArtEnabled(),
   nativeSubmitFormEnabled: () => nativeSubmitFormEnabled(),
   AIRTABLE_SUBMIT_TOKEN: () => optional("AIRTABLE_SUBMIT_TOKEN") ?? "",
-  AIRTABLE_SUBMIT_EMAIL_FIELD: () => optional("AIRTABLE_SUBMIT_EMAIL_FIELD") ?? "",
+  /**
+   * Airtable Email field for the submitter address.
+   * Unset → `"Submitter email"`. Literal `"off"` skips the field write.
+   */
+  AIRTABLE_SUBMIT_EMAIL_FIELD: () => {
+    const raw = optional("AIRTABLE_SUBMIT_EMAIL_FIELD");
+    if (!raw) return "Submitter email";
+    if (raw === "off") return "";
+    return raw;
+  },
   /**
    * Airtable checkbox field for submitter contact consent.
    * Unset → `"Contact consent"`. Literal `"off"` skips the checkbox write.
@@ -161,4 +170,29 @@ export const env = {
     return raw;
   },
   SUBMIT_DRY_RUN: () => submitDryRunEnabled(),
+  /**
+   * Confirmation email after a native `/submit`. Unset or any value other
+   * than `test` / `live` → `"off"`.
+   */
+  SUBMIT_EMAIL_MODE: (): "off" | "test" | "live" => {
+    const raw = optional("SUBMIT_EMAIL_MODE")?.trim().toLowerCase();
+    if (raw === "test" || raw === "live") return raw;
+    return "off";
+  },
+  RESEND_API_KEY: () => optional("RESEND_API_KEY") ?? "",
+  /**
+   * From address for the submit confirmation email.
+   * Unset or empty → `"Creative Waco <josh@creativewaco.org>"`.
+   * Set `SUBMIT_EMAIL_FROM` to override.
+   */
+  SUBMIT_EMAIL_FROM: () =>
+    optional("SUBMIT_EMAIL_FROM") ?? "Creative Waco <josh@creativewaco.org>",
+  /**
+   * Reply-to address for the submit confirmation email.
+   * Unset or empty → `"josh@creativewaco.org"`.
+   * Set `SUBMIT_EMAIL_REPLY_TO` to override.
+   */
+  SUBMIT_EMAIL_REPLY_TO: () =>
+    optional("SUBMIT_EMAIL_REPLY_TO") ?? "josh@creativewaco.org",
+  SUBMIT_EMAIL_TEST_TO: () => optional("SUBMIT_EMAIL_TEST_TO") ?? "",
 };
