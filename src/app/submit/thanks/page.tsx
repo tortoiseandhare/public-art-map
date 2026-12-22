@@ -68,16 +68,6 @@ export default async function SubmitThanksPage({ searchParams }: Props) {
                 Submit another
               </Link>
             </div>
-            {fromArtwork ? (
-              <p className={styles.thanksBackArt}>
-                <Link
-                  href={`/art/${fromArtwork.slug}`}
-                  className={styles.thanksArtLink}
-                >
-                  Back to {fromArtwork.title}
-                </Link>
-              </p>
-            ) : null}
           </div>
         </div>
       </main>
