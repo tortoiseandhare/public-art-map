@@ -159,7 +159,7 @@ export async function sendConfirmationEmail(
 
   const apiKey = env.RESEND_API_KEY().trim();
   const from = env.SUBMIT_EMAIL_FROM().trim();
-  if (!apiKey || !from) {
+  if (!apiKey) {
     return { status: "skipped", reason: "not configured" };
   }
 

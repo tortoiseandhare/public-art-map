@@ -18,7 +18,9 @@ Dry-run (`SUBMIT_DRY_RUN=1`, ignored when `VERCEL_ENV=production`) never calls R
 | `test` | Send only to `SUBMIT_EMAIL_TEST_TO`, and only if that address ends with `@resend.dev` (Resend sandbox inboxes). The real submitter address is never used. Any other test address skips with `test address not a resend.dev sandbox`. |
 | `live` | Send to the submitter email from the form. |
 
-`RESEND_API_KEY` and `SUBMIT_EMAIL_FROM` are required to send. If either is missing, the send is skipped with `not configured`. Optional `SUBMIT_EMAIL_REPLY_TO` is passed as Resend `reply_to`.
+The email is sent from and replies go to `josh@creativewaco.org` for now (`Creative Waco <josh@creativewaco.org>`). Override those with `SUBMIT_EMAIL_FROM` and `SUBMIT_EMAIL_REPLY_TO` if needed. `RESEND_API_KEY` is required to send; if it is missing, the send is skipped with `not configured`. `SUBMIT_EMAIL_REPLY_TO` is passed as Resend `reply_to`.
+
+To turn mail on in production, create the Airtable Email field **Submitter email**, then set `RESEND_API_KEY` and `SUBMIT_EMAIL_MODE=live` in Vercel Production.
 
 Each send uses idempotency key `submission-<submissionId>` so a retried request does not mail twice.
 
@@ -44,8 +46,8 @@ HTML is the same content with simple inline styles (about 560px wide, system fon
 |---|---|
 | `SUBMIT_EMAIL_MODE` | `off` (default), `test`, or `live`. |
 | `RESEND_API_KEY` | Resend API key. Server only. Never commit it. |
-| `SUBMIT_EMAIL_FROM` | From address, e.g. `Creative Waco <map@creativewaco.org>`. The domain must be verified in Resend for `live`. |
-| `SUBMIT_EMAIL_REPLY_TO` | Optional reply-to address. |
+| `SUBMIT_EMAIL_FROM` | From address. Default `Creative Waco <josh@creativewaco.org>`. Override by setting this env var. The domain must be verified in Resend for `live`. |
+| `SUBMIT_EMAIL_REPLY_TO` | Reply-to address. Default `josh@creativewaco.org`. Override by setting this env var. |
 | `SUBMIT_EMAIL_TEST_TO` | Required in `test` mode. Must be a `@resend.dev` sandbox inbox. |
 | `AIRTABLE_SUBMIT_EMAIL_FIELD` | Airtable Email field. Default `Submitter email`. `off` skips the write. |
 

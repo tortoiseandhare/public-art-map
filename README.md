@@ -94,7 +94,7 @@ Notes:
 - **`SUBMIT_DRY_RUN=1`:** the API validates the payload, logs it with `console.info` (no secrets), skips the Airtable create, and still returns success. Use this on previews. It never applies in production (`VERCEL_ENV=production`): the flag is treated as off, and a `console.warn` is logged once if it is set there.
 - **Fallback:** if `AIRTABLE_SUBMIT_TOKEN` is unset and dry-run is off (or Cloudinary is incomplete), `/submit` keeps the embedded Airtable form.
 - **Email field:** **Submitted By** stores `Name <email>`. Native writes also fill Airtable Email field **`AIRTABLE_SUBMIT_EMAIL_FIELD`** (default **`Submitter email`**). Set that env var to **`off`** to skip the Email field write. If Airtable returns 422 `UNKNOWN_FIELD_NAME` for an optional field (consent or email), the create retries once without those optional fields and logs the unknown field name only.
-- **Confirmation email:** after a successful native save, the API can send a Resend confirmation to the submitter. **`SUBMIT_EMAIL_MODE`** defaults to **`off`**. **`test`** sends only to **`SUBMIT_EMAIL_TEST_TO`** when that address ends with `@resend.dev`. **`live`** sends to the submitter. Needs **`RESEND_API_KEY`** and **`SUBMIT_EMAIL_FROM`**. Optional **`SUBMIT_EMAIL_REPLY_TO`**. Skip or send failure never changes the success response. Dry-run does not call Resend. The “your art is on the map” email is not built yet. See [`docs/submission-notifications.md`](docs/submission-notifications.md).
+- **Confirmation email:** after a successful native save, the API can send a Resend confirmation to the submitter. **`SUBMIT_EMAIL_MODE`** defaults to **`off`**. **`test`** sends only to **`SUBMIT_EMAIL_TEST_TO`** when that address ends with `@resend.dev`. **`live`** sends to the submitter. For now the email is sent from and replies go to **`josh@creativewaco.org`** (**`Creative Waco <josh@creativewaco.org>`**), overridable with **`SUBMIT_EMAIL_FROM`** and **`SUBMIT_EMAIL_REPLY_TO`**. Needs **`RESEND_API_KEY`**. To enable on Vercel Production, set **`RESEND_API_KEY`** and **`SUBMIT_EMAIL_MODE=live`**, and add the Airtable Email field **`Submitter email`**. Skip or send failure never changes the success response. Dry-run does not call Resend. The “your art is on the map” email is not built yet. See [`docs/submission-notifications.md`](docs/submission-notifications.md).
 - **Consent:** every successful native submission has contact consent. The API writes checkbox **`true`** to **`AIRTABLE_SUBMIT_CONSENT_FIELD`** (default **`Contact consent`**). Set that env var to **`off`** to skip the checkbox. Notes always include `consent: yes` before the timestamp. If Airtable returns 422 `UNKNOWN_FIELD_NAME` for an optional field (consent or email), the create retries once without those optional fields and logs the unknown field name only.
 
 After a successful send, the form opens `/submit/thanks`. `?from=<slug>` is preserved for the back link.
@@ -137,8 +137,9 @@ REVALIDATE_SECONDS="300"
 # Confirmation email (Resend). Default off. test sends only to a @resend.dev sandbox.
 # SUBMIT_EMAIL_MODE=off
 # RESEND_API_KEY=
-# SUBMIT_EMAIL_FROM=Creative Waco <map@creativewaco.org>
-# SUBMIT_EMAIL_REPLY_TO=
+# Optional overrides. Unset or empty defaults to Creative Waco <josh@creativewaco.org> / josh@creativewaco.org.
+# SUBMIT_EMAIL_FROM="Creative Waco <josh@creativewaco.org>"
+# SUBMIT_EMAIL_REPLY_TO=josh@creativewaco.org
 # SUBMIT_EMAIL_TEST_TO=
 # If the native form is not enabled, /submit falls back to the embedded Airtable form.
 # Optional legacy submission APIs: SUBMISSIONS_PREPARE_SECRET; Cloudinary; SHEET_ID +

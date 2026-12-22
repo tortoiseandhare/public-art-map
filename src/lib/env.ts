@@ -180,7 +180,19 @@ export const env = {
     return "off";
   },
   RESEND_API_KEY: () => optional("RESEND_API_KEY") ?? "",
-  SUBMIT_EMAIL_FROM: () => optional("SUBMIT_EMAIL_FROM") ?? "",
-  SUBMIT_EMAIL_REPLY_TO: () => optional("SUBMIT_EMAIL_REPLY_TO") ?? "",
+  /**
+   * From address for the submit confirmation email.
+   * Unset or empty → `"Creative Waco <josh@creativewaco.org>"`.
+   * Set `SUBMIT_EMAIL_FROM` to override.
+   */
+  SUBMIT_EMAIL_FROM: () =>
+    optional("SUBMIT_EMAIL_FROM") ?? "Creative Waco <josh@creativewaco.org>",
+  /**
+   * Reply-to address for the submit confirmation email.
+   * Unset or empty → `"josh@creativewaco.org"`.
+   * Set `SUBMIT_EMAIL_REPLY_TO` to override.
+   */
+  SUBMIT_EMAIL_REPLY_TO: () =>
+    optional("SUBMIT_EMAIL_REPLY_TO") ?? "josh@creativewaco.org",
   SUBMIT_EMAIL_TEST_TO: () => optional("SUBMIT_EMAIL_TEST_TO") ?? "",
 };
