@@ -150,5 +150,15 @@ export const env = {
   nativeSubmitFormEnabled: () => nativeSubmitFormEnabled(),
   AIRTABLE_SUBMIT_TOKEN: () => optional("AIRTABLE_SUBMIT_TOKEN") ?? "",
   AIRTABLE_SUBMIT_EMAIL_FIELD: () => optional("AIRTABLE_SUBMIT_EMAIL_FIELD") ?? "",
+  /**
+   * Airtable checkbox field for submitter contact consent.
+   * Unset → `"Contact consent"`. Literal `"off"` skips the checkbox write.
+   */
+  AIRTABLE_SUBMIT_CONSENT_FIELD: () => {
+    const raw = optional("AIRTABLE_SUBMIT_CONSENT_FIELD");
+    if (!raw) return "Contact consent";
+    if (raw === "off") return "";
+    return raw;
+  },
   SUBMIT_DRY_RUN: () => submitDryRunEnabled(),
 };

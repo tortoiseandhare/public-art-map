@@ -38,6 +38,7 @@ type FieldErrors = Partial<Record<FieldKey, string>>;
 type PhotoItem = {
   id: string;
   file: File;
+  filename: string;
   previewUrl: string;
   progress: number;
 };
@@ -54,6 +55,20 @@ type Props = {
 
 function emailOk(value: string): boolean {
   return EMAIL_RE.test(value);
+}
+
+function photoPickLabel(count: number): string {
+  return count === 0 ? "Choose photos" : "Add more photos";
+}
+
+function photoPickStatus(photos: PhotoItem[]): string {
+  if (photos.length === 0) return "No photos chosen yet";
+  if (photos.length >= MAX_PHOTOS) return `${MAX_PHOTOS} photos chosen (maximum)`;
+  if (photos.length === 1) return `1 photo chosen: ${photos[0].filename}`;
+  if (photos.length === 2) {
+    return `2 photos chosen: ${photos[0].filename}, ${photos[1].filename}`;
+  }
+  return `${photos.length} photos chosen`;
 }
 
 async function downscaleForUpload(file: File): Promise<Blob> {
@@ -264,6 +279,7 @@ export function SubmitForm({ from }: Props) {
       ...incoming.map((file) => ({
         id: `${file.name}-${file.size}-${file.lastModified}-${Math.random()}`,
         file,
+        filename: file.name || "photo",
         previewUrl: URL.createObjectURL(file),
         progress: 0,
       })),
@@ -442,6 +458,13 @@ export function SubmitForm({ from }: Props) {
   }
 
   const locationAdded = latitude != null && longitude != null;
+  const photoPickDisabled = busy || photos.length >= MAX_PHOTOS;
+  const photoPickDescribedBy = [
+    describedBy("photos", `${formId}-photos-hint`),
+    `${formId}-photos-status`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <form
@@ -726,20 +749,35 @@ export function SubmitForm({ from }: Props) {
           <p id={`${formId}-photos-hint`} className={styles.fieldHint}>
             A clear photo of the piece helps most. You can take one now or pick from your library.
           </p>
-          <input
-            id={`${formId}-photos`}
-            className={styles.photoInput}
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={busy || photos.length >= MAX_PHOTOS}
-            aria-invalid={fieldErrors.photos ? true : undefined}
-            aria-describedby={describedBy("photos", `${formId}-photos-hint`)}
-            onChange={(e) => {
-              addPhotos(e.target.files);
-              e.target.value = "";
-            }}
-          />
+          <div className={styles.photoPick}>
+            <input
+              id={`${formId}-photos`}
+              className={styles.photoInputHidden}
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={photoPickDisabled}
+              aria-invalid={fieldErrors.photos ? true : undefined}
+              aria-describedby={photoPickDescribedBy}
+              onChange={(e) => {
+                addPhotos(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <label
+              className={`${styles.photoPickBtn} ${photoPickDisabled ? styles.photoPickBtnDisabled : ""}`}
+              htmlFor={`${formId}-photos`}
+            >
+              {photoPickLabel(photos.length)}
+            </label>
+            <p
+              id={`${formId}-photos-status`}
+              className={styles.photoPickStatus}
+              aria-live="polite"
+            >
+              {photoPickStatus(photos)}
+            </p>
+          </div>
           {fieldErrors.photos ? (
             <p id={`${formId}-photos-error`} className={styles.fieldError}>
               {fieldErrors.photos}

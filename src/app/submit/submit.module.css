@@ -534,15 +534,13 @@
 }
 
 .nativeInput:focus,
-.nativeTextarea:focus,
-.photoInput:focus {
+.nativeTextarea:focus {
   border-color: color-mix(in oklch, var(--primary) 55%, var(--border));
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent);
 }
 
 .nativeInput[aria-invalid="true"],
-.nativeTextarea[aria-invalid="true"],
-.photoInput[aria-invalid="true"] {
+.nativeTextarea[aria-invalid="true"] {
   border-color: color-mix(in oklch, var(--destructive) 55%, var(--border));
 }
 
@@ -621,18 +619,82 @@
   text-underline-offset: 3px;
 }
 
-.photoInput {
-  width: 100%;
-  max-width: 100%;
+.photoPick {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.photoInputHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.photoPickBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 8px;
+  min-width: 44px;
+  padding: 8px 14px;
   border-radius: calc(var(--radius-md) * 0.92);
-  border: 1px solid var(--panel-border);
-  background: color-mix(in oklch, var(--card) 90%, transparent);
+  border: 1px solid color-mix(in oklch, var(--border) 88%, transparent);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
   color: var(--panel-fg);
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 650;
   font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.photoPickBtn:hover {
+  border-color: color-mix(in oklch, var(--primary) 48%, var(--border));
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+}
+
+.photoPick:focus-within .photoPickBtn,
+.photoInputHidden:focus-visible ~ .photoPickBtn {
+  outline: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--card) 98%, transparent),
+    0 0 0 4px color-mix(in oklch, var(--ring) 55%, transparent);
+}
+
+.photoPick:has(.photoInputHidden[aria-invalid="true"]) .photoPickBtn {
+  border-color: color-mix(in oklch, var(--destructive) 55%, var(--border));
+}
+
+.photoPickBtnDisabled,
+.photoPickBtnDisabled:hover {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  border-color: color-mix(in oklch, var(--border) 88%, transparent);
+  background: color-mix(in oklch, var(--card) 84%, transparent);
+}
+
+.photoPickStatus {
+  margin: 0;
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--panel-muted);
 }
 
 .photoGrid {
